@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangi Dostun Sana Geldi? | sana geldim.</title>
+    <meta name="description" content="Birkaç soruya cevap ver, sana en uygun küçük dostu bulalım. Tiko, Pofu, Mıncık ya da Limoş — biri seni düşünüyor.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --terracotta: #C9785B;
+            --mustard: #E0A040;
+            --cocoa: #3E2F26;
+            --cream: #FAF4EA;
+            --sage: #9CA98C;
+            --powder: #E8B7A0;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background: var(--cream);
+            color: var(--cocoa);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        h1, h2, h3, .heading-font {
+            font-family: 'Fraunces', serif;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid rgba(201, 120, 91, 0.15);
+            border-radius: 28px;
+            box-shadow: 0 12px 40px rgba(62, 47, 38, 0.08);
+        }
+        .btn-primary {
+            background: var(--terracotta);
+            color: #ffffff;
+            transition: all 0.25s ease;
+        }
+        .btn-primary:hover {
+            background: #b3654a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(201, 120, 91, 0.35);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--cocoa);
+            border: 1.5px solid rgba(62, 47, 38, 0.2);
+            transition: all 0.25s ease;
+        }
+        .btn-secondary:hover {
+            border-color: var(--terracotta);
+            color: var(--terracotta);
+        }
+        .answer-btn {
+            background: var(--cream);
+            border: 1.5px solid rgba(62, 47, 38, 0.1);
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .answer-btn:hover {
+            border-color: var(--terracotta);
+            background: #fdf6ef;
+            transform: translateX(4px);
+        }
+        .progress-track {
+            background: rgba(232, 183, 160, 0.35);
+        }
+        .progress-fill {
+            background: var(--terracotta);
+            transition: width 0.4s ease;
+        }
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .box-emoji {
+            font-size: 5rem;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        .box-emoji.shaking {
+            animation: shake 0.6s ease-in-out;
+        }
+        .box-emoji.opened {
+            opacity: 0;
+            transform: scale(1.4) translateY(-30px);
+            transition: all 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-8deg); }
+            40% { transform: rotate(8deg); }
+            60% { transform: rotate(-6deg); }
+            80% { transform: rotate(6deg); }
+        }
+        .reveal {
+            opacity: 0;
+            transform: scale(0.7) translateY(20px);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .reveal.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        .char-icon-wrap {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="w-full max-w-lg mx-auto">
+
+        <div class="text-center mb-6">
+            <div class="heading-font text-2xl font-semibold" style="color: var(--terracotta);">sana geldim<span style="color: var(--cocoa);">.</span></div>
+            <div class="text-xs italic text-[#9b8a7d] mt-1">"biri seni düşünüyor"</div>
+        </div>
+
+        <!-- INTRO SCREEN -->
+        <div id="intro" class="screen active card p-8 md:p-10 text-center">
+            <div class="text-6xl mb-4">🦊</div>
+            <h1 class="text-2xl md:text-3xl font-semibold mb-3">Hangi Dostun Sana Geldi?</h1>
+            <p class="text-sm md:text-base text-[#7a6a5d] leading-relaxed mb-8">
+                Birkaç küçük soru soracağız. Cevaplarına göre, şu an aklına gelen kişiye hangi küçük dostu göndermen gerektiğini bulalım.
+            </p>
+            <button onclick="startQuiz()" class="btn-primary w-full py-3.5 rounded-2xl font-semibold text-sm md:text-base">
+                Teste Başla
+            </button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz" class="screen card p-8 md:p-10">
+            <div class="flex items-center justify-between text-xs text-[#9b8a7d] mb-2">
+                <span id="progressLabel">Soru 1 / 5</span>
+            </div>
+            <div class="w-full h-2 progress-track rounded-full mb-8 overflow-hidden">
+                <div id="progressFill" class="h-full progress-fill rounded-full" style="width: 20%;"></div>
+            </div>
+            <h2 id="questionText" class="text-lg md:text-xl font-semibold mb-6 leading-snug"></h2>
+            <div id="answers" class="space-y-3"></div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result" class="screen card p-8 md:p-10 text-center">
+            <div id="boxStage">
+                <p class="text-sm text-[#9b8a7d] mb-4">Kutu hazırlanıyor...</p>
+                <div id="boxEmoji" class="box-emoji">🎁</div>
+            </div>
+
+            <div id="resultContent" class="reveal">
+                <div id="charIconWrap" class="char-icon-wrap w-32 h-32 mb-5"></div>
+                <span id="charBadge" class="badge mb-3"></span>
+                <h2 id="charName" class="text-2xl md:text-3xl font-semibold mt-2 mb-1"></h2>
+                <p id="charMessage" class="italic text-sm md:text-base mb-4" style="color: var(--terracotta);"></p>
+                <p id="charDescription" class="text-sm md:text-base text-[#7a6a5d] leading-relaxed mb-8"></p>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a id="sendLink" href="https://sanageldim.com" target="_blank" rel="noopener" class="btn-primary flex-1 py-3 rounded-2xl font-semibold text-sm text-center">
+                        Bu Dostu Gönder
+                    </a>
+                    <button onclick="shareResult()" class="btn-secondary flex-1 py-3 rounded-2xl font-semibold text-sm">
+                        Sonucu Paylaş
+                    </button>
+                </div>
+                <button onclick="restartQuiz()" class="mt-4 text-xs text-[#9b8a7d] hover:text-[var(--terracotta)] underline">
+                    Testi tekrar çöz
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Şu an aklına biri geliyor. Ona ne demek istersin?",
+                answers: [
+                    { text: "\"Yanındayım, merak etme.\"", char: "tiko" },
+                    { text: "\"Biraz dinlen, her şey bekleyebilir.\"", char: "pofu" },
+                    { text: "\"Seni çok özledim.\"", char: "mincik" },
+                    { text: "\"Seninle gurur duyuyorum!\"", char: "limos" }
+                ]
+            },
+            {
+                text: "Bu küçük hediyeyi kime göndermek istersin?",
+                answers: [
+                    { text: "Şehir değiştiren, yeni bir yere alışmaya çalışan birine", char: "tiko" },
+                    { text: "Yorgun, zor bir dönemden geçen birine", char: "pofu" },
+                    { text: "Uzaktaki sevgiline ya da çok özlediğin birine", char: "mincik" },
+                    { text: "Yeni bir şeyi kutlayan birine (iş, doğum günü, başarı)", char: "limos" }
+                ]
+            },
+            {
+                text: "Sen olsan hangi küçük dost olmak isterdin?",
+                answers: [
+                    { text: "Meraklı, cesur ama avuç içi kadar küçük bir tilki", char: "tiko" },
+                    { text: "Uykucu, sakin bir ayıcık", char: "pofu" },
+                    { text: "Sevgi dolu, pembecik bir tavşan", char: "mincik" },
+                    { text: "Neşeli, tombiş bir kedi", char: "limos" }
+                ]
+            },
+            {
+                text: "Hangi cümle içini daha çok ısıtıyor?",
+                answers: [
+                    { text: "\"Aklımdasın\" demenin en sade hali", char: "tiko" },
+                    { text: "\"Dur, biraz nefes al\" demenin yumuşak hali", char: "pofu" },
+                    { text: "\"Seni seviyorum\" demenin minik hali", char: "mincik" },
+                    { text: "\"Seninle gurur duyuyorum\" demenin tatlı hali", char: "limos" }
+                ]
+            },
+            {
+                text: "Hangi renk sana daha sıcak geliyor?",
+                answers: [
+                    { text: "Sıcak terracotta (turuncu-kahve)", char: "tiko" },
+                    { text: "Sakin adaçayı yeşili", char: "pofu" },
+                    { text: "Yumuşak pudra pembe", char: "mincik" },
+                    { text: "Neşeli hardal sarısı", char: "limos" }
+                ]
+            }
+        ];
+
+        const characters = {
+            tiko: {
+                name: "Tiko",
+                badge: "Kurucu Dost",
+                color: "#C9785B",
+                bg: "#F6E6DD",
+                message: "\"Yanındayım.\"",
+                description: "Avuç içi boyutunda, meraklı bir tilki. Cesareti küçük ama kalbi kocaman. Tiko, gönderdiğin kişiye 'neredeysen oradayım' demenin en sıcak hali.",
+                svg: `<svg viewBox="0 0 200 200" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 70 L38 18 L92 58 Z" fill="#C9785B" stroke="#3E2F26" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M140 70 L162 18 L108 58 Z" fill="#C9785B" stroke="#3E2F26" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M62 60 L50 32 L80 56 Z" fill="#E8B7A0"/>
+                    <path d="M138 60 L150 32 L120 56 Z" fill="#E8B7A0"/>
+                    <ellipse cx="100" cy="112" rx="62" ry="56" fill="#C9785B" stroke="#3E2F26" stroke-width="3"/>
+                    <ellipse cx="100" cy="138" rx="32" ry="24" fill="#FAF4EA" stroke="#3E2F26" stroke-width="2"/>
+                    <circle cx="76" cy="100" r="6" fill="#3E2F26"/>
+                    <circle cx="124" cy="100" r="6" fill="#3E2F26"/>
+                    <ellipse cx="100" cy="130" rx="6" ry="5" fill="#3E2F26"/>
+                    <circle cx="62" cy="122" r="9" fill="#E8B7A0" opacity="0.7"/>
+                    <circle cx="138" cy="122" r="9" fill="#E8B7A0" opacity="0.7"/>
+                </svg>`
+            },
+            pofu: {
+                name: "Pofu",
+                badge: "Sakin Dost",
+                color: "#9CA98C",
+                bg: "#EAEFE5",
+                message: "\"Biraz dinlen.\"",
+                description: "Uykucu bir ayıcık. Yoğun bir dönemden geçen ya da biraz mola vermesi gereken birine 'dur, nefes al, ben buradayım' demenin yumuşak hali.",
+                svg: `<svg viewBox="0 0 200 200" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="55" cy="55" r="26" fill="#9CA98C" stroke="#3E2F26" stroke-width="3"/>
+                    <circle cx="145" cy="55" r="26" fill="#9CA98C" stroke="#3E2F26" stroke-width="3"/>
+                    <circle cx="55" cy="55" r="12" fill="#FAF4EA"/>
+                    <circle cx="145" cy="55" r="12" fill="#FAF4EA"/>
+                    <circle cx="100" cy="112" r="62" fill="#9CA98C" stroke="#3E2F26" stroke-width="3"/>
+                    <ellipse cx="100" cy="128" rx="30" ry="22" fill="#FAF4EA" stroke="#3E2F26" stroke-width="2"/>
+                    <path d="M73 98 Q81 90 89 98" stroke="#3E2F26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <path d="M111 98 Q119 90 127 98" stroke="#3E2F26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="100" cy="121" rx="6" ry="5" fill="#3E2F26"/>
+                </svg>`
+            },
+            mincik: {
+                name: "Mıncık",
+                badge: "Sevgi Dostu",
+                color: "#E8B7A0",
+                bg: "#FBEEE7",
+                message: "\"Seni seviyorum.\"",
+                description: "Pembecik bir tavşan. Uzaktaki birine söylemesi zor gelen 'seni özledim, seni seviyorum'u elle tutulur hale getirir.",
+                svg: `<svg viewBox="0 0 200 200" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="75" cy="42" rx="17" ry="46" fill="#E8B7A0" stroke="#3E2F26" stroke-width="3"/>
+                    <ellipse cx="125" cy="42" rx="17" ry="46" fill="#E8B7A0" stroke="#3E2F26" stroke-width="3"/>
+                    <ellipse cx="75" cy="44" rx="8" ry="33" fill="#FAF4EA"/>
+                    <ellipse cx="125" cy="44" rx="8" ry="33" fill="#FAF4EA"/>
+                    <circle cx="100" cy="122" r="60" fill="#E8B7A0" stroke="#3E2F26" stroke-width="3"/>
+                    <circle cx="80" cy="112" r="6" fill="#3E2F26"/>
+                    <circle cx="120" cy="112" r="6" fill="#3E2F26"/>
+                    <path d="M100 124 L93 133 L107 133 Z" fill="#C9785B"/>
+                    <circle cx="66" cy="130" r="10" fill="#C9785B" opacity="0.35"/>
+                    <circle cx="134" cy="130" r="10" fill="#C9785B" opacity="0.35"/>
+                </svg>`
+            },
+            limos: {
+                name: "Limoş",
+                badge: "Neşe Dostu",
+                color: "#E0A040",
+                bg: "#FBF1DE",
+                message: "\"Seninle gurur duyuyorum!\"",
+                description: "Tombiş, neşeli bir kedi. Yeni bir başlangıcı, bir tebriği ya da küçük bir zaferi kutlamanın en tatlı hali.",
+                svg: `<svg viewBox="0 0 200 200" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M55 70 L43 22 L86 60 Z" fill="#E0A040" stroke="#3E2F26" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M145 70 L157 22 L114 60 Z" fill="#E0A040" stroke="#3E2F26" stroke-width="3" stroke-linejoin="round"/>
+                    <circle cx="100" cy="116" r="64" fill="#E0A040" stroke="#3E2F26" stroke-width="3"/>
+                    <path d="M76 106 Q84 98 92 106" stroke="#3E2F26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <path d="M108 106 Q116 98 124 106" stroke="#3E2F26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                    <path d="M100 119 L93 128 L107 128 Z" fill="#C9785B"/>
+                    <path d="M100 128 Q100 136 90 136" stroke="#3E2F26" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M100 128 Q100 136 110 136" stroke="#3E2F26" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <line x1="38" y1="118" x2="70" y2="115" stroke="#3E2F26" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="38" y1="130" x2="70" y2="128" stroke="#3E2F26" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="162" y1="118" x2="130" y2="115" stroke="#3E2F26" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="162" y1="130" x2="130" y2="128" stroke="#3E2F26" stroke-width="2" stroke-linecap="round"/>
+                </svg>`
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = { tiko: 0, pofu: 0, mincik: 0, limos: 0 };
+
+        function startQuiz() {
+            currentQuestion = 0;
+            scores = { tiko: 0, pofu: 0, mincik: 0, limos: 0 };
+            showScreen('quiz');
+            renderQuestion();
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('progressLabel').textContent = `Soru ${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('progressFill').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+            document.getElementById('questionText').textContent = q.text;
+
+            const answersEl = document.getElementById('answers');
+            answersEl.innerHTML = '';
+            q.answers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn w-full p-4 rounded-2xl text-sm md:text-base';
+                btn.textContent = answer.text;
+                btn.onclick = () => selectAnswer(answer.char);
+                answersEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(char) {
+            scores[char]++;
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                document.getElementById('progressFill').style.width = '100%';
+                showResult();
+            }
+        }
+
+        function getWinner() {
+            const order = ['tiko', 'pofu', 'mincik', 'limos'];
+            let winner = order[0];
+            order.forEach(key => {
+                if (scores[key] > scores[winner]) winner = key;
+            });
+            return winner;
+        }
+
+        function showResult() {
+            showScreen('result');
+
+            const winner = characters[getWinner()];
+            document.getElementById('charIconWrap').style.background = winner.bg;
+            document.getElementById('charIconWrap').innerHTML = winner.svg;
+            document.getElementById('charBadge').textContent = winner.badge;
+            document.getElementById('charBadge').style.background = winner.bg;
+            document.getElementById('charBadge').style.color = winner.color;
+            document.getElementById('charName').textContent = winner.name;
+            document.getElementById('charMessage').textContent = winner.message;
+            document.getElementById('charMessage').style.color = winner.color;
+            document.getElementById('charDescription').textContent = winner.description;
+
+            const boxStage = document.getElementById('boxStage');
+            const boxEmoji = document.getElementById('boxEmoji');
+            const resultContent = document.getElementById('resultContent');
+
+            boxStage.style.display = 'block';
+            boxEmoji.classList.remove('shaking', 'opened');
+            resultContent.classList.remove('show');
+
+            setTimeout(() => boxEmoji.classList.add('shaking'), 200);
+            setTimeout(() => boxEmoji.classList.add('opened'), 1000);
+            setTimeout(() => {
+                boxStage.style.display = 'none';
+                resultContent.classList.add('show');
+            }, 1300);
+        }
+
+        function shareResult() {
+            const winner = characters[getWinner()];
+            const text = `Testi çözdüm, bana ${winner.name} geldi! ${winner.message} sana geldim. — biri seni düşünüyor 🦊`;
+
+            if (navigator.share) {
+                navigator.share({ title: 'sana geldim.', text: text }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Sonuç panoya kopyalandı, paylaşabilirsin!');
+                }).catch(() => {
+                    alert(text);
+                });
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+
+</body>
+</html>
